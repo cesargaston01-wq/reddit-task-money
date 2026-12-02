@@ -19,6 +19,7 @@ export type Database = {
           sent_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           sent_at?: string
           user_id: string
@@ -36,6 +37,7 @@ export type Database = {
           id: string
           profile_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_id: string
           created_at?: string
@@ -63,6 +65,7 @@ export type Database = {
           name: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           name: string
           value: string
@@ -80,6 +83,7 @@ export type Database = {
           requested_by: string
           target_user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -105,6 +109,7 @@ export type Database = {
           wave2_recipient_count: number | null
           wave2_sent_at: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           mission_count: number
@@ -147,6 +152,7 @@ export type Database = {
           title: string
           type: Database["public"]["Enums"]["mission_type"]
         }
+        ComputedFields: never
         Insert: {
           comment_text?: string | null
           community_url?: string
@@ -203,6 +209,7 @@ export type Database = {
           status: Database["public"]["Enums"]["account_status"]
           wallet_address: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string
@@ -250,6 +257,7 @@ export type Database = {
           recipient_count: number
           sent_at: string
         }
+        ComputedFields: never
         Insert: {
           campaign?: string
           id?: string
@@ -269,6 +277,7 @@ export type Database = {
           sent_at: string
           submission_id: string
         }
+        ComputedFields: never
         Insert: {
           sent_at?: string
           submission_id: string
@@ -295,6 +304,7 @@ export type Database = {
           talentir_status: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount?: number
@@ -348,6 +358,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -375,6 +386,7 @@ export type Database = {
           title: string | null
           type: Database["public"]["Enums"]["mission_type"] | null
         }
+        ComputedFields: never
         Insert: {
           community_url?: string | null
           created_at?: string | null
@@ -404,7 +416,7 @@ export type Database = {
     }
     Functions: {
       admin_referral_earnings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           approved_missions: number
           earned: number
@@ -428,7 +440,7 @@ export type Database = {
         }[]
       }
       get_my_referrals: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           approved_missions: number
           earned: number
@@ -446,7 +458,10 @@ export type Database = {
       }
       is_accepted: { Args: { _user_id: string }; Returns: boolean }
       reserve_mission: { Args: { _mission_id: string }; Returns: string }
-      run_mission_digest_wave2: { Args: never; Returns: undefined }
+      run_mission_digest_wave2: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       account_status: "pending" | "accepted" | "rejected"
