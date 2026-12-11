@@ -1,7 +1,7 @@
 import { formatAmount } from "@/lib/utils";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType } from "react";
 import { toast } from "sonner";
 import {
   CheckCircle2,
@@ -496,6 +496,9 @@ function AdminPage() {
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => setDraft({ type: "comment", payout: 3.5 })}>
               <Plus className="mr-1 h-4 w-4" /> Comment mission
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setDraft({ type: "post", payout: 5 })}>
+              <Plus className="mr-1 h-4 w-4" /> Post mission
             </Button>
             <Button size="sm" variant={missionFilter === "live" ? "default" : "outline"} onClick={() => setMissionFilter("live")}>
               Live only ({liveMissions.length})
@@ -995,8 +998,8 @@ function AdminPage() {
               {draft.type === "post" ? (
                 <>
                   <FieldInput label="Exact post title" value={draft.post_title ?? ""} onChange={(v) => setDraft({ ...draft, post_title: v })} />
-                  <FieldArea label="Full body" value={draft.post_body ?? ""} onChange={(v) => setDraft({ ...draft, post_body: v })} />
-                  <FieldInput label="Flair" value={draft.flair ?? ""} onChange={(v) => setDraft({ ...draft, flair: v })} />
+                  <FieldArea label="Post description / body" value={draft.post_body ?? ""} onChange={(v) => setDraft({ ...draft, post_body: v })} />
+                  <FieldInput label="Flair to select" value={draft.flair ?? ""} onChange={(v) => setDraft({ ...draft, flair: v })} />
                 </>
               ) : (
                 <FieldArea label="Exact comment" value={draft.comment_text ?? ""} onChange={(v) => setDraft({ ...draft, comment_text: v })} />
@@ -1025,10 +1028,12 @@ function FieldInput({
   type?: string;
   placeholder?: string;
 }) {
+  const id = useId();
   return (
     <div className="space-y-1.5">
-      <Label>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       <Input
+        id={id}
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -1040,10 +1045,11 @@ function FieldInput({
 }
 
 function FieldArea({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const id = useId();
   return (
     <div className="space-y-1.5">
-      <Label>{label}</Label>
-      <Textarea value={value} onChange={(e) => onChange(e.target.value)} rows={5} maxLength={5000} />
+      <Label htmlFor={id}>{label}</Label>
+      <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} rows={5} maxLength={5000} />
     </div>
   );
 }

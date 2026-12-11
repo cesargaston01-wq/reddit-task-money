@@ -22,6 +22,7 @@ import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-passw
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AuthenticatedOpportunitiesCommentsRouteImport } from './routes/_authenticated/opportunities.comments'
+import { Route as AuthenticatedOpportunitiesPostsRouteImport } from './routes/_authenticated/opportunities.posts'
 import { Route as ApiPublicAccountApprovedRouteImport } from './routes/api/public/account-approved'
 import { Route as ApiPublicAuthActionRouteImport } from './routes/api/public/auth-action'
 import { Route as ApiPublicAuthEmailRouteImport } from './routes/api/public/auth-email'
@@ -102,6 +103,12 @@ const AuthenticatedOpportunitiesCommentsRoute =
   AuthenticatedOpportunitiesCommentsRouteImport.update({
     id: '/opportunities/comments',
     path: '/opportunities/comments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOpportunitiesPostsRoute =
+  AuthenticatedOpportunitiesPostsRouteImport.update({
+    id: '/opportunities/posts',
+    path: '/opportunities/posts',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const ApiPublicAccountApprovedRoute =
@@ -205,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/opportunities/comments': typeof AuthenticatedOpportunitiesCommentsRoute
+  '/opportunities/posts': typeof AuthenticatedOpportunitiesPostsRoute
   '/api/public/account-approved': typeof ApiPublicAccountApprovedRoute
   '/api/public/auth-action': typeof ApiPublicAuthActionRoute
   '/api/public/auth-email': typeof ApiPublicAuthEmailRoute
@@ -235,6 +243,7 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/blog': typeof BlogIndexRoute
   '/opportunities/comments': typeof AuthenticatedOpportunitiesCommentsRoute
+  '/opportunities/posts': typeof AuthenticatedOpportunitiesPostsRoute
   '/api/public/account-approved': typeof ApiPublicAccountApprovedRoute
   '/api/public/auth-action': typeof ApiPublicAuthActionRoute
   '/api/public/auth-email': typeof ApiPublicAuthEmailRoute
@@ -267,6 +276,7 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/_authenticated/opportunities/comments': typeof AuthenticatedOpportunitiesCommentsRoute
+  '/_authenticated/opportunities/posts': typeof AuthenticatedOpportunitiesPostsRoute
   '/api/public/account-approved': typeof ApiPublicAccountApprovedRoute
   '/api/public/auth-action': typeof ApiPublicAuthActionRoute
   '/api/public/auth-email': typeof ApiPublicAuthEmailRoute
@@ -299,6 +309,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/blog/'
     | '/opportunities/comments'
+    | '/opportunities/posts'
     | '/api/public/account-approved'
     | '/api/public/auth-action'
     | '/api/public/auth-email'
@@ -329,6 +340,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/blog'
     | '/opportunities/comments'
+    | '/opportunities/posts'
     | '/api/public/account-approved'
     | '/api/public/auth-action'
     | '/api/public/auth-email'
@@ -360,6 +372,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/blog/'
     | '/_authenticated/opportunities/comments'
+    | '/_authenticated/opportunities/posts'
     | '/api/public/account-approved'
     | '/api/public/auth-action'
     | '/api/public/auth-email'
@@ -497,6 +510,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOpportunitiesCommentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/opportunities/posts': {
+      id: '/_authenticated/opportunities/posts'
+      path: '/opportunities/posts'
+      fullPath: '/opportunities/posts'
+      preLoaderRoute: typeof AuthenticatedOpportunitiesPostsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/account-approved': {
       id: '/api/public/account-approved'
       path: '/api/public/account-approved'
@@ -617,6 +637,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedReferralsRoute: typeof AuthenticatedReferralsRoute
   AuthenticatedOpportunitiesCommentsRoute: typeof AuthenticatedOpportunitiesCommentsRoute
+  AuthenticatedOpportunitiesPostsRoute: typeof AuthenticatedOpportunitiesPostsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -625,6 +646,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedReferralsRoute: AuthenticatedReferralsRoute,
   AuthenticatedOpportunitiesCommentsRoute:
     AuthenticatedOpportunitiesCommentsRoute,
+  AuthenticatedOpportunitiesPostsRoute: AuthenticatedOpportunitiesPostsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

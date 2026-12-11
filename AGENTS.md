@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Rules
+- Post missions use the existing missions post_title, post_body, flair and community_url fields and the shared OpportunityList reservation flow — why: post creation must retain the same single-completion and link-unlocking rules as comments.
 - Blog content lives in the browser-safe static catalog `src/lib/blog.ts`, reused by public SSR routes and the sitemap — why: article pages, metadata and discovery stay consistent without a database or runtime filesystem dependency.
 - Talentir payout logic lives only in `src/lib/talentir.server.ts` (admin check + gateway calls), one submission per call with `customId = taskreddit-sub-<submissionId>`; it is reached via the server functions in `talentir.functions.ts`, or, when the editor preview's server has no Talentir key, via the live site's `/api/public/talentir-action` with the admin's bearer token — why: keeps the API key server-side, makes a double payment impossible, and lets payments work from the preview.
 - Talentir payouts are approved by a human on Talentir's hosted `payout_approval` screen, never via the API: create (status created) → approval screen → return to `/admin?talentir=<id>` → `send-claim-link` → mark paid — why: the team's API key has no `payouts:approve` scope (Talentir grants it only on request).

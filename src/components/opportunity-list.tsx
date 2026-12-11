@@ -412,6 +412,9 @@ export function MissionBrowser({
                             <pre className="whitespace-pre-wrap font-sans">{selected.post_body}</pre>
                           </Field>
                         ) : null}
+                        {selected.flair ? (
+                          <Field label="Flair to select">{selected.flair}</Field>
+                        ) : null}
                       </>
                     ) : null}
                   </div>
@@ -525,8 +528,8 @@ export function MissionBrowser({
                         <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                         Take the mission first: it unlocks the Reddit link and reserves the mission
                         for you for 10 minutes. It disappears for everyone else, and comes back
-                        online automatically if you don't submit a link in time. Don't comment
-                        before taking it — that comment won't be paid.
+                        online automatically if you don't submit a link in time. Don't publish
+                        before taking it — that contribution won't be paid.
                       </p>
                       <Button className="w-full" onClick={onReserve} disabled={reserve.isPending}>
                         {reserve.isPending ? (

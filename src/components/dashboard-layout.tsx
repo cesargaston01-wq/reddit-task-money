@@ -4,6 +4,7 @@ import {
   AlertTriangle,
 
   LogOut,
+  FileText,
   MessageSquare,
   Shield,
   User as UserIcon,
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
 
 const nav = [
   { to: "/opportunities/comments", label: "Comment opportunities", icon: MessageSquare },
+  { to: "/opportunities/posts", label: "Post opportunities", icon: FileText },
   { to: "/referrals", label: "Referrals", icon: Gift },
   { to: "/profile", label: "Profile", icon: UserIcon },
 ] as const;
