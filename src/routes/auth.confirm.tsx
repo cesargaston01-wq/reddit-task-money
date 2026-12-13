@@ -29,6 +29,12 @@ function ConfirmPage() {
 
     const type = rawType as OtpType;
 
+    // Do not consume recovery tokens while opening or previewing an email link.
+    if (type === "recovery") {
+      navigate({ to: "/auth/reset-password", search: { token_hash } , replace: true });
+      return;
+    }
+
     async function verify(tokenHash: string, otpType: OtpType, redirectTo: string) {
       const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: otpType });
       if (error) {
