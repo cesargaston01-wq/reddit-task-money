@@ -64,6 +64,13 @@
       "when": 1793970607384,
       "tag": "0008_mission_digest_two_waves",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797262649309,
+      "tag": "0009_community_recovery_applications",
+      "breakpoints": true
     }
   ]
 }

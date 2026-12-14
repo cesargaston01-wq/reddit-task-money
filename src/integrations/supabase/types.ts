@@ -250,6 +250,98 @@ export type Database = {
           },
         ]
       }
+      recovery_applications: {
+        Row: {
+          account_three_months_old: boolean
+          created_at: string
+          email_verified: boolean
+          has_comment_karma: boolean
+          has_post_karma: boolean
+          id: string
+          mission_id: string
+          reddit_profile_url: string
+          reviewed_at: string | null
+          status: Database["public"]["Enums"]["recovery_application_status"]
+          two_factor_enabled: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_three_months_old: boolean
+          created_at?: string
+          email_verified: boolean
+          has_comment_karma: boolean
+          has_post_karma: boolean
+          id?: string
+          mission_id: string
+          reddit_profile_url: string
+          reviewed_at?: string | null
+          status?: Database["public"]["Enums"]["recovery_application_status"]
+          two_factor_enabled: boolean
+          user_id: string
+        }
+        Update: {
+          account_three_months_old?: boolean
+          created_at?: string
+          email_verified?: boolean
+          has_comment_karma?: boolean
+          has_post_karma?: boolean
+          id?: string
+          mission_id?: string
+          reddit_profile_url?: string
+          reviewed_at?: string | null
+          status?: Database["public"]["Enums"]["recovery_application_status"]
+          two_factor_enabled?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recovery_applications_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recovery_applications_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "public_missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recovery_applications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recovery_selection_email_log: {
+        Row: {
+          application_id: string
+          sent_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          sent_at?: string
+        }
+        Update: {
+          application_id?: string
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recovery_selection_email_log_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "recovery_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       referral_announce_log: {
         Row: {
           campaign: string
@@ -427,6 +519,22 @@ export type Database = {
           wallet: string
         }[]
       }
+      apply_for_recovery_mission: {
+        Args: {
+          _account_three_months_old: boolean
+          _email_verified: boolean
+          _has_comment_karma: boolean
+          _has_post_karma: boolean
+          _mission_id: string
+          _reddit_profile_url: string
+          _two_factor_enabled: boolean
+        }
+        Returns: string
+      }
+      can_view_recovery_mission: {
+        Args: { _mission_id: string }
+        Returns: boolean
+      }
       get_mission_brief: {
         Args: { _mission_id: string }
         Returns: {
@@ -467,6 +575,7 @@ export type Database = {
       account_status: "pending" | "accepted" | "rejected"
       app_role: "admin" | "user"
       mission_type: "post" | "comment"
+      recovery_application_status: "pending" | "approved" | "rejected"
       submission_status: "pending" | "approved" | "rejected"
     }
     CompositeTypes: {
@@ -598,6 +707,7 @@ export const Constants = {
       account_status: ["pending", "accepted", "rejected"],
       app_role: ["admin", "user"],
       mission_type: ["post", "comment"],
+      recovery_application_status: ["pending", "approved", "rejected"],
       submission_status: ["pending", "approved", "rejected"],
     },
   },
