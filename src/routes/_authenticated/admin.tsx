@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { DashboardLayout } from "@/components/dashboard-layout";
+import { CommunityRecoveryRequirements } from "@/components/community-recovery-requirements";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -318,7 +319,7 @@ function AdminPage() {
       title: (draft.title ?? "").trim(),
       subreddit,
       community_url: draft.type === "post" ? communityUrl : "",
-      payout: Number(draft.payout ?? (draft.type === "post" ? 5 : 3.5)),
+      payout: Number(draft.payout ?? (draft.type === "post" ? 7 : 3.5)),
       post_title: draft.post_title ?? null,
       post_body: draft.post_body ?? null,
       flair: draft.flair ?? null,
@@ -497,8 +498,18 @@ function AdminPage() {
             <Button size="sm" onClick={() => setDraft({ type: "comment", payout: 3.5 })}>
               <Plus className="mr-1 h-4 w-4" /> Comment mission
             </Button>
-            <Button size="sm" variant="outline" onClick={() => setDraft({ type: "post", payout: 5 })}>
-              <Plus className="mr-1 h-4 w-4" /> Post mission
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                setDraft({
+                  type: "post",
+                  title: "Help recover an inactive Reddit community",
+                  payout: 7,
+                })
+              }
+            >
+              <Plus className="mr-1 h-4 w-4" /> Community recovery
             </Button>
             <Button size="sm" variant={missionFilter === "live" ? "default" : "outline"} onClick={() => setMissionFilter("live")}>
               Live only ({liveMissions.length})
@@ -515,7 +526,7 @@ function AdminPage() {
                   <div className="min-w-0">
                     <div className="truncate font-medium">{m.title}</div>
                     <div className="text-xs text-muted-foreground">
-                      {m.type === "post" ? "Post" : "Comment"} · r/{m.subreddit} · $
+                      {m.type === "post" ? "Community recovery" : "Comment"} · r/{m.subreddit} · $
                       {formatAmount(m.payout)} {m.is_active ? "" : "· inactive"} {m.is_locked ? "· locked" : ""}
                     </div>
                   </div>
@@ -972,15 +983,34 @@ function AdminPage() {
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>
-              {draft?.id ? "Edit mission" : draft?.type === "post" ? "New post mission" : "New comment mission"}
+              {draft?.type === "post"
+                ? draft.id
+                  ? "Edit community recovery mission"
+                  : "New community recovery mission"
+                : draft?.id
+                  ? "Edit comment mission"
+                  : "New comment mission"}
             </DialogTitle>
           </DialogHeader>
           {draft ? (
             <div className="space-y-4">
-              <FieldInput label="Mission name" value={draft.title ?? ""} onChange={(v) => setDraft({ ...draft, title: v })} />
+              {draft.type === "post" ? (
+                <>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Ask a participant to publish an official request to recover an inactive subreddit.
+                    Prepare the exact request below, then check their eligibility before approval.
+                  </p>
+                  <CommunityRecoveryRequirements />
+                </>
+              ) : null}
+              <FieldInput
+                label={draft.type === "post" ? "Internal mission name" : "Mission name"}
+                value={draft.title ?? ""}
+                onChange={(v) => setDraft({ ...draft, title: v })}
+              />
               {draft.type === "post" ? (
                 <FieldInput
-                  label="Community link"
+                  label="Inactive community to recover"
                   value={draft.community_url ?? ""}
                   onChange={(v) => setDraft({ ...draft, community_url: v })}
                   placeholder="https://www.reddit.com/r/..."
@@ -997,8 +1027,8 @@ function AdminPage() {
 
               {draft.type === "post" ? (
                 <>
-                  <FieldInput label="Exact post title" value={draft.post_title ?? ""} onChange={(v) => setDraft({ ...draft, post_title: v })} />
-                  <FieldArea label="Post description / body" value={draft.post_body ?? ""} onChange={(v) => setDraft({ ...draft, post_body: v })} />
+                  <FieldInput label="Exact recovery request title" value={draft.post_title ?? ""} onChange={(v) => setDraft({ ...draft, post_title: v })} />
+                  <FieldArea label="Recovery request description / body" value={draft.post_body ?? ""} onChange={(v) => setDraft({ ...draft, post_body: v })} />
                   <FieldInput label="Flair to select" value={draft.flair ?? ""} onChange={(v) => setDraft({ ...draft, flair: v })} />
                 </>
               ) : (

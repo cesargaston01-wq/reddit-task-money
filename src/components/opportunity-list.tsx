@@ -56,10 +56,10 @@ function buildPreviewMissions(type: "post" | "comment"): Mission[] {
         type,
         title:
           type === "post"
-            ? `Sponsored post opportunity in r/${subreddit}`
+            ? `Help recover the inactive community r/${subreddit}`
             : `Comment opportunity in r/${subreddit}`,
         subreddit,
-        payout: type === "post" ? 5 : 3.5,
+        payout: type === "post" ? 7 : 3.5,
         is_active: true,
         is_locked: false,
         reserved_by: null,
@@ -153,6 +153,7 @@ export function MissionBrowser({
   const release = useReleaseMission();
   const quota = useDailyQuota(type);
   const quotaReached = canSubmit && quota.reached;
+  const missionLabel = type === "post" ? "community recovery" : "comment";
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const [url, setUrl] = useState("");
@@ -245,16 +246,18 @@ export function MissionBrowser({
           <li className="rounded-lg border border-border bg-background/60 p-2.5">
             <span className="font-semibold text-foreground">2. Open the unlocked link</span>
             <br />
-            The Reddit link and the comment only appear once the mission is yours.
+            {type === "post"
+              ? "The inactive community's link only appears once the mission is yours."
+              : "The Reddit link only appears once the mission is yours."}
           </li>
           <li className="rounded-lg border border-border bg-background/60 p-2.5">
             <span className="font-semibold text-foreground">3. Submit your link</span>
             <br />
-            Paste your comment link before the 10 minutes run out.
+            Paste your {type === "post" ? "Reddit post" : "comment"} link before the 10 minutes run out.
           </li>
         </ol>
         <p className="mt-3 text-xs font-medium text-destructive">
-          A comment posted without taking the mission first will not be paid.
+          A {type === "post" ? "request" : "comment"} published without taking the mission first will not be paid.
         </p>
       </div>
       {canSubmit ? (
@@ -268,10 +271,10 @@ export function MissionBrowser({
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
             {quotaReached
-              ? `Daily limit reached: ${DAILY_LIMITS[type]} ${type} mission${
+              ? `Daily limit reached: ${DAILY_LIMITS[type]} ${missionLabel} mission${
                   DAILY_LIMITS[type] > 1 ? "s" : ""
                 } per day and per account. Come back tomorrow.`
-              : `Account safety limit: ${DAILY_LIMITS[type]} ${type} mission${
+              : `Account safety limit: ${DAILY_LIMITS[type]} ${missionLabel} mission${
                   DAILY_LIMITS[type] > 1 ? "s" : ""
                 } per day — ${quota.remaining} left today.`}
           </span>
@@ -345,7 +348,7 @@ export function MissionBrowser({
 
                 {held && brief.data ? (
                   <div className="space-y-5">
-                    <Field label={type === "post" ? "Reddit community" : "Reddit post to comment on"}>
+                    <Field label={type === "post" ? "Inactive community to recover" : "Reddit post to comment on"}>
                       <LinkOut
                         href={
                           type === "post"
@@ -358,10 +361,10 @@ export function MissionBrowser({
                     </Field>
                     {type === "post" ? (
                       <>
-                        <Field label="Exact title to use">
+                        <Field label="Exact recovery request title">
                           <pre className="whitespace-pre-wrap font-sans">{brief.data.post_title}</pre>
                         </Field>
-                        <Field label="Full body">
+                        <Field label="Full recovery request body">
                           <pre className="whitespace-pre-wrap font-sans">{brief.data.post_body}</pre>
                         </Field>
                         {brief.data.flair ? (
@@ -404,11 +407,11 @@ export function MissionBrowser({
                     ) : null}
                     {canSubmit && type === "post" && selected.post_title ? (
                       <>
-                        <Field label="Exact title to use">
+                        <Field label="Exact recovery request title">
                           <pre className="whitespace-pre-wrap font-sans">{selected.post_title}</pre>
                         </Field>
                         {selected.post_body ? (
-                          <Field label="Full body">
+                          <Field label="Full recovery request body">
                             <pre className="whitespace-pre-wrap font-sans">{selected.post_body}</pre>
                           </Field>
                         ) : null}
@@ -479,7 +482,7 @@ export function MissionBrowser({
 
                       <form onSubmit={onSubmit} className="space-y-3">
                         <label className="block text-xs font-medium text-muted-foreground">
-                          {type === "post" ? "Link to your Reddit post" : "Link to your comment"}
+                          {type === "post" ? "Link to your published recovery request" : "Link to your comment"}
                         </label>
                         <Input
                           value={url}
@@ -513,7 +516,7 @@ export function MissionBrowser({
                     <div className="space-y-3 rounded-xl border border-warning/40 bg-warning/10 p-4">
                       <p className="flex items-start gap-2 text-xs leading-relaxed text-warning">
                         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                        Daily limit reached — {DAILY_LIMITS[type]} {type} mission
+                            Daily limit reached — {DAILY_LIMITS[type]} {missionLabel} mission
                         {DAILY_LIMITS[type] > 1 ? "s" : ""} per day and per account. This protects
                         your Reddit account. Come back tomorrow to take a new one.
                       </p>
@@ -537,7 +540,7 @@ export function MissionBrowser({
                         ) : (
                           <Timer className="mr-2 h-4 w-4" />
                         )}
-                        Take this mission (10 min)
+                        {type === "post" ? "Reserve this recovery mission (10 min)" : "Take this mission (10 min)"}
                       </Button>
                     </div>
                   )
@@ -595,7 +598,7 @@ function LockedBrief({ type, message }: { type: "post" | "comment"; message: str
   return (
     <div className="relative">
       <div aria-hidden className="pointer-events-none select-none space-y-5 blur-[6px]">
-        <Field label={type === "post" ? "Reddit community" : "Reddit post to comment on"}>
+        <Field label={type === "post" ? "Inactive community to recover" : "Reddit post to comment on"}>
           <span className="text-primary">https://www.reddit.com/r/xxxxxxxx/comments/xxxxxx/xxxxxxxxxxxx</span>
         </Field>
       </div>

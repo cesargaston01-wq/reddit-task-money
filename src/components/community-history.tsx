@@ -34,7 +34,7 @@ export function CommunityHistory({ className = "" }: { className?: string }) {
           >
             <div className="min-w-0">
               <h3 className="truncate text-sm font-semibold select-none blur-[5px]">
-                {item.type === "post" ? "Sponsored post" : "Sponsored comment"} published in r/
+                {item.type === "post" ? "Community recovery request" : "Sponsored comment"} published in r/
                 {item.subreddit}
               </h3>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">

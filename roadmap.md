@@ -6,7 +6,9 @@
 # Post missions
 - [x] Restore admin post creation and member access to post missions.
 - [x] Verify post fields, simulated saving and community links hidden before reservation.
-- [x] Leave subreddit-recovery mission creation to the owner through Post mission; do not publish a mission on their behalf.
+- [x] Leave subreddit-recovery mission creation to the owner; do not publish a mission on their behalf.
+- [x] Rename post missions to community recovery and show all five account conditions clearly.
+- [x] Verify the admin creation form and member page without publishing a mission.
 # Password recovery
 - [x] Separate login from confirmation and password recovery pages.
 - [x] Validate recovery only on password submission; show expired-link errors and prevent false email success.
