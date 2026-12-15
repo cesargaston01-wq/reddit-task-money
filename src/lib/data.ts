@@ -7,6 +7,9 @@ export type Profile = Tables<"profiles">;
 export type Mission = Tables<"missions">;
 export type Submission = Tables<"submissions">;
 export type RecoveryApplication = Tables<"recovery_applications">;
+/** Mission fields that are safe to show next to a submission (never the link or instructions). */
+export type SubmissionMission = Pick<Mission, "id" | "type" | "title" | "subreddit" | "payout">;
+const SUBMISSION_MISSION_COLUMNS = "missions(id, type, title, subreddit, payout)";
 
 export const PAYOUT_POST = 5;
 export const PAYOUT_COMMENT = 3;
@@ -182,12 +185,10 @@ export function useAllMissions() {
   return useQuery({
     queryKey: ["missions", "all"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("missions")
-        .select("*")
-        .order("created_at", { ascending: false });
+      // Admin-only database function: members cannot read links or instructions.
+      const { data, error } = await supabase.rpc("admin_list_missions");
       if (error) throw error;
-      return data as Mission[];
+      return (data ?? []) as Mission[];
     },
   });
 }
@@ -200,11 +201,11 @@ export function useMySubmissions() {
       if (!user) return [];
       const { data, error } = await supabase
         .from("submissions")
-        .select("*, missions(*)")
+        .select(`*, ${SUBMISSION_MISSION_COLUMNS}`)
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data as (Submission & { missions: Mission | null })[];
+      return data as (Submission & { missions: SubmissionMission | null })[];
     },
   });
 }
@@ -232,13 +233,13 @@ export function useAllSubmissions() {
     queryKey: ["submissions", "all"],
     queryFn: async () => {
       const [subs, profiles] = await Promise.all([
-        supabase.from("submissions").select("*, missions(*)").order("created_at", { ascending: false }),
+        supabase.from("submissions").select(`*, ${SUBMISSION_MISSION_COLUMNS}`).order("created_at", { ascending: false }),
         supabase.from("profiles").select("*"),
       ]);
       if (subs.error) throw subs.error;
       if (profiles.error) throw profiles.error;
       const byId = new Map((profiles.data as Profile[]).map((p) => [p.id, p]));
-      return (subs.data as (Submission & { missions: Mission | null })[]).map((s) => ({
+      return (subs.data as (Submission & { missions: SubmissionMission | null })[]).map((s) => ({
         ...s,
         profile: byId.get(s.user_id) ?? null,
       }));

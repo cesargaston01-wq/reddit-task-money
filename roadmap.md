@@ -12,7 +12,10 @@
 # Community recovery applications
 - [x] Add secure five-account applications and admin eligibility review for recovery missions only.
 - [x] Unlock instructions only for the selected member and email them once.
-- [ ] Verify application, selection, rejection and submission rules without creating a real mission or sending email.
+- [x] Verify application, selection, rejection and submission rules against the real database (rolled back) and in the browser.
+- [x] Fix mission list and applications failing for signed-in members (policy called a function members cannot run).
+- [ ] After the owner publishes: remove members' direct read access to mission link, title, body, flair and instructions (old published code still reads them, so locking earlier would break the live site).
+- [ ] After publishing: confirm the selection email on a real selection (not sent in tests).
 - [x] Replace "Inactive community to recover" with "Where to publish the recovery request".
 
 # Password recovery

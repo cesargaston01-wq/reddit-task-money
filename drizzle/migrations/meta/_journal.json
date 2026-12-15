@@ -71,6 +71,20 @@
       "when": 1797262649309,
       "tag": "0009_community_recovery_applications",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797340145105,
+      "tag": "0010_fix_recovery_policies_admin_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797340212763,
+      "tag": "0011_admin_list_missions",
+      "breakpoints": true
     }
   ]
 }

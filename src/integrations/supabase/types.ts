@@ -507,6 +507,34 @@ export type Database = {
       }
     }
     Functions: {
+      admin_list_missions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          comment_text: string | null
+          community_url: string
+          created_at: string
+          flair: string | null
+          id: string
+          instructions: string | null
+          is_active: boolean
+          is_locked: boolean
+          payout: number
+          post_body: string | null
+          post_title: string | null
+          reserved_by: string | null
+          reserved_until: string | null
+          subreddit: string
+          target_post_url: string | null
+          title: string
+          type: Database["public"]["Enums"]["mission_type"]
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "missions"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       admin_referral_earnings: {
         Args: Record<PropertyKey, never>
         Returns: {
