@@ -10,6 +10,7 @@ import {
   resendRequest,
 } from "@/lib/email-layout.server";
 import { buildCommunityRecoveryEmail } from "@/lib/community-recovery-email.server";
+import { findLatestCommentAlert, type MissionAlertLog } from "@/lib/mission-alert-logs";
 
 export const Route = createFileRoute("/api/public/mission-digest")({
   server: {
@@ -89,21 +90,34 @@ ${button(`${SITE_URL}/opportunities/comments`, "See the missions")}
 
           const emails = await audience(null);
           const email = buildCommunityRecoveryEmail(mission);
-          for (let i = 0; i < emails.length; i += 100) {
-            await resendRequest("/emails/batch", emails.slice(i, i + 100).map((to) => ({
-              from: FROM_EMAIL,
-              to: [to],
-              reply_to: REPLY_TO,
-              subject: email.subject,
-              html: email.html,
-            })));
-          }
-          await supabaseAdmin.from("mission_digest_log" as never).insert({
+          // Reusing the mission UUID as the log UUID gives each recovery one atomic claim.
+          const { error: claimError } = await supabaseAdmin.from("mission_digest_log" as never).insert({
+            id: mission.id,
             mission_count: 1,
             recipient_count: emails.length,
             mission_ids: [mission.id],
             wave2_due_at: null,
           } as never);
+          if (claimError) {
+            if ((claimError as { code?: string }).code === "23505") continue;
+            return new Response(claimError.message, { status: 500 });
+          }
+
+          try {
+            for (let i = 0; i < emails.length; i += 100) {
+              await resendRequest("/emails/batch", emails.slice(i, i + 100).map((to) => ({
+                from: FROM_EMAIL,
+                to: [to],
+                reply_to: REPLY_TO,
+                subject: email.subject,
+                html: email.html,
+              })));
+            }
+          } catch (error) {
+            console.error("community recovery announcement failed", error);
+            await supabaseAdmin.from("mission_digest_log" as never).delete().eq("id", mission.id);
+            return new Response("Community recovery announcement failed", { status: 500 });
+          }
           recoveryResults.push({ id: mission.id, sent: true, recipients: emails.length });
         }
 
@@ -132,12 +146,29 @@ ${button(`${SITE_URL}/opportunities/comments`, "See the missions")}
           wave2.push({ id: log.id, sent: true, recipients: emails.length });
         }
 
-        // Wave 1 (max once per 24h): members who never submitted a mission, right away.
-        const { data: lastLog } = await supabaseAdmin
-          .from("mission_digest_log" as never)
-          .select("sent_at").order("sent_at", { ascending: false }).limit(1).maybeSingle();
+        // Comment alerts keep their own 24h cap; recovery-only logs never consume it.
         const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-        const lastSent = (lastLog as { sent_at?: string } | null)?.sent_at;
+        const { data: recentLogRows, error: recentLogError } = await supabaseAdmin
+          .from("mission_digest_log" as never)
+          .select("sent_at, mission_ids")
+          .gt("sent_at", dayAgo)
+          .order("sent_at", { ascending: false });
+        if (recentLogError) return new Response(recentLogError.message, { status: 500 });
+        const recentLogs = (recentLogRows ?? []) as MissionAlertLog[];
+        const loggedMissionIds = [...new Set(recentLogs.flatMap((log) => log.mission_ids ?? []))];
+        const commentMissionIds = new Set<string>();
+        if (loggedMissionIds.length > 0) {
+          const { data: loggedMissions, error: loggedMissionsError } = await supabaseAdmin
+            .from("missions")
+            .select("id, type")
+            .in("id", loggedMissionIds);
+          if (loggedMissionsError) return new Response(loggedMissionsError.message, { status: 500 });
+          for (const mission of loggedMissions ?? []) {
+            if (mission.type === "comment") commentMissionIds.add(mission.id);
+          }
+        }
+        const lastCommentLog = findLatestCommentAlert(recentLogs, commentMissionIds);
+        const lastSent = lastCommentLog?.sent_at;
         if (lastSent && lastSent > dayAgo) {
           return Response.json({ sent: false, reason: "daily_cap", last_sent: lastSent, recovery: recoveryResults, wave2 });
         }

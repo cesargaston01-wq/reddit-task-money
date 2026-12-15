@@ -20,6 +20,8 @@
 - [x] Replace "Inactive community to recover" with "Where to publish the recovery request".
 - [x] Add an exclusive, rare Community recovery publication email using the real payout and an $8 default for new missions.
 - [x] Verify the email content and publication routing without sending a real campaign.
+- [x] Keep the comment daily cap independent from recovery announcements.
+- [x] Prevent duplicate recovery announcements during simultaneous publications.
 
 # Password recovery
 - [x] Separate login from confirmation and password recovery pages.
