@@ -1,4 +1,4 @@
-export const MAX_RECOVERY_APPLICATIONS = 5;
+export const MAX_RECOVERY_APPLICATIONS = 10;
 
 export type RecoveryReviewStatus = "pending" | "approved" | "rejected" | undefined;
 

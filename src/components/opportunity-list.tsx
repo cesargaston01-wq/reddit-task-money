@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RecoveryApplicationPanel } from "@/components/recovery-application-panel";
-import { canAccessMissionBrief } from "@/lib/recovery-applications";
+import { canAccessMissionBrief, MAX_RECOVERY_APPLICATIONS } from "@/lib/recovery-applications";
 import {
   DAILY_LIMITS,
   useDailyQuota,
@@ -254,7 +254,7 @@ export function MissionBrowser({
             </span>
             <br />
             {type === "post"
-              ? "Up to five accounts can apply for an eligibility review."
+              ? `Up to ${MAX_RECOVERY_APPLICATIONS} accounts can apply for an eligibility review.`
               : "It's reserved for you for 10 minutes and disappears for everyone else."}
           </li>
           <li className="rounded-lg border border-border bg-background/60 p-2.5">

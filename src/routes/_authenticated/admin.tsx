@@ -44,7 +44,10 @@ import {
   type Mission,
   type RecoveryApplication,
 } from "@/lib/data";
-import { recoveryApplicationSlotsRemaining } from "@/lib/recovery-applications";
+import {
+  MAX_RECOVERY_APPLICATIONS,
+  recoveryApplicationSlotsRemaining,
+} from "@/lib/recovery-applications";
 import { payWithTalentir, refreshTalentirStatus } from "@/lib/talentir.functions";
 
 const LIVE_SITE = "https://reddit-task-money.lovable.app";
@@ -703,7 +706,7 @@ function AdminPage() {
           <div className="panel p-4">
             <p className="text-sm font-semibold">Community recovery eligibility review</p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Up to five Reddit accounts can apply per mission. Check the profile and all five conditions, then
+              Up to {MAX_RECOVERY_APPLICATIONS} Reddit accounts can apply per mission. Check the profile and all five conditions, then
               select one account. Selection unlocks the instructions and triggers one email to that member.
             </p>
           </div>
@@ -746,7 +749,7 @@ function AdminPage() {
                     <p className="mt-2 text-sm">{mission?.title ?? "Community recovery mission"}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       r/{mission?.subreddit ?? "unknown"} · ${formatAmount(mission?.payout ?? 0)} ·{" "}
-                      {applicationCount}/5 applications · {recoveryApplicationSlotsRemaining(applicationCount)} slots left
+                      {applicationCount}/{MAX_RECOVERY_APPLICATIONS} applications · {recoveryApplicationSlotsRemaining(applicationCount)} slots left
                     </p>
                   </div>
                   {application.status === "pending" ? (

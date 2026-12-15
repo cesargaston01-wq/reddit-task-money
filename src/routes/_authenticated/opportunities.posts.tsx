@@ -3,6 +3,7 @@ import { CommunityHistory } from "@/components/community-history";
 import { CommunityRecoveryRequirements } from "@/components/community-recovery-requirements";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { OpportunityList } from "@/components/opportunity-list";
+import { MAX_RECOVERY_APPLICATIONS } from "@/lib/recovery-applications";
 
 export const Route = createFileRoute("/_authenticated/opportunities/posts")({
   head: () => ({
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/opportunities/posts")({
   component: () => (
     <DashboardLayout
       title="Help recover an inactive community"
-      description="Submit your Reddit account for an eligibility check. Up to five accounts can apply; only the selected member unlocks where to publish, the exact request and the flair, then submits the post for review."
+      description={`Submit your Reddit account for an eligibility check. Up to ${MAX_RECOVERY_APPLICATIONS} accounts can apply; only the selected member unlocks where to publish, the exact request and the flair, then submits the post for review.`}
     >
       <CommunityRecoveryRequirements className="mb-6" />
       <OpportunityList type="post" />

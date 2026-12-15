@@ -10,7 +10,8 @@
 - [x] Rename post missions to community recovery and show all five account conditions clearly.
 - [x] Verify the admin creation form and member page without publishing a mission.
 # Community recovery applications
-- [x] Add secure five-account applications and admin eligibility review for recovery missions only.
+- [x] Add secure applications for up to ten accounts and admin eligibility review for recovery missions only.
+- [x] Raise the recovery application limit from five to ten in the database, member copy and admin counter.
 - [x] Unlock instructions only for the selected member and email them once.
 - [x] Verify application, selection, rejection and submission rules against the real database (rolled back) and in the browser.
 - [x] Fix mission list and applications failing for signed-in members (policy called a function members cannot run).

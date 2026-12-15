@@ -8,6 +8,7 @@ import {
   useApplyForRecoveryMission,
   type RecoveryApplication,
 } from "@/lib/data";
+import { MAX_RECOVERY_APPLICATIONS } from "@/lib/recovery-applications";
 
 const CONDITIONS = [
   { key: "hasCommentKarma", label: "My Reddit account has at least 100 comment karma" },
@@ -104,7 +105,7 @@ export function RecoveryApplicationPanel({
           <Lock className="h-4 w-4" /> Submit your Reddit account first
         </p>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Up to five accounts can apply. An administrator checks eligibility and selects one account;
+          Up to {MAX_RECOVERY_APPLICATIONS} accounts can apply. An administrator checks eligibility and selects one account;
           only that member receives the community link and recovery instructions.
         </p>
       </div>

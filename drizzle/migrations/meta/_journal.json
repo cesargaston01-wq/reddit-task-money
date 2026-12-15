@@ -85,6 +85,13 @@
       "when": 1797340212763,
       "tag": "0011_admin_list_missions",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797340613825,
+      "tag": "0012_increase_recovery_application_limit",
+      "breakpoints": true
     }
   ]
 }
