@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_authenticated/opportunities/posts")({
   head: () => ({
     meta: [
       { title: "Community recovery missions — TaskReddit" },
-      { name: "description", content: "Help recover inactive Reddit communities through official requests. Check the five account conditions, reserve, then submit your post for review." },
+      { name: "description", content: "Submit an eligible Reddit account for a community recovery mission. One selected member unlocks the request instructions and submits the post for review." },
       { property: "og:title", content: "Community recovery missions — TaskReddit" },
       { property: "og:description", content: "Publish an official request to recover an inactive community. Eligible accounts need 100 comment karma, 100 post karma, three months of history, a verified email and two-factor authentication." },
       { property: "og:type", content: "website" },
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/opportunities/posts")({
   component: () => (
     <DashboardLayout
       title="Help recover an inactive community"
-      description="Publish an official Reddit request using the exact title, body and flair provided. Reserve the mission first to unlock the community link, then submit your post for manual review."
+      description="Submit your Reddit account for an eligibility check. Up to five accounts can apply; only the selected member unlocks where to publish, the exact request and the flair, then submits the post for review."
     >
       <CommunityRecoveryRequirements className="mb-6" />
       <OpportunityList type="post" />

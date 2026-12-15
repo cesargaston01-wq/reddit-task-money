@@ -6,6 +6,7 @@ import type { Tables } from "@/integrations/supabase/types";
 export type Profile = Tables<"profiles">;
 export type Mission = Tables<"missions">;
 export type Submission = Tables<"submissions">;
+export type RecoveryApplication = Tables<"recovery_applications">;
 
 export const PAYOUT_POST = 5;
 export const PAYOUT_COMMENT = 3;
@@ -49,6 +50,55 @@ export function useProfile() {
   });
 }
 
+export function useMyRecoveryApplications(enabled = true) {
+  return useQuery({
+    queryKey: ["recovery-applications", "mine"],
+    enabled,
+    queryFn: async () => {
+      const user = await getCurrentUser();
+      if (!user) return [] as RecoveryApplication[];
+      const { data, error } = await supabase
+        .from("recovery_applications")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as RecoveryApplication[];
+    },
+  });
+}
+
+export function useApplyForRecoveryMission() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      missionId: string;
+      redditProfileUrl: string;
+      hasCommentKarma: boolean;
+      hasPostKarma: boolean;
+      accountThreeMonthsOld: boolean;
+      emailVerified: boolean;
+      twoFactorEnabled: boolean;
+    }) => {
+      const { data, error } = await supabase.rpc("apply_for_recovery_mission", {
+        _mission_id: input.missionId,
+        _reddit_profile_url: input.redditProfileUrl.trim(),
+        _has_comment_karma: input.hasCommentKarma,
+        _has_post_karma: input.hasPostKarma,
+        _account_three_months_old: input.accountThreeMonthsOld,
+        _email_verified: input.emailVerified,
+        _two_factor_enabled: input.twoFactorEnabled,
+      });
+      if (error) throw new Error(error.message);
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["recovery-applications"] });
+      qc.invalidateQueries({ queryKey: ["missions"] });
+    },
+  });
+}
+
 export function useIsAdmin() {
   return useQuery({
     queryKey: ["is-admin"],
@@ -72,7 +122,7 @@ export function useIsAdmin() {
  * are only returned by `get_mission_brief` once the member holds the mission.
  */
 const MISSION_LIST_COLUMNS =
-  "id, type, title, subreddit, payout, is_active, is_locked, created_at, reserved_by, reserved_until, comment_text, post_title, post_body, flair";
+  "id, type, title, subreddit, payout, is_active, is_locked, created_at, reserved_by, reserved_until";
 
 export type MissionBrief = {
   community_url: string;
@@ -96,7 +146,11 @@ export function useMissions(type: "post" | "comment") {
       const source = sessionData.session ? "missions" : "public_missions";
       const { data, error } = await supabase
         .from(source as "missions")
-        .select(sessionData.session ? MISSION_LIST_COLUMNS : "id, type, title, subreddit, payout, is_active, is_locked, created_at, reserved_until")
+        .select(
+          sessionData.session
+            ? `${MISSION_LIST_COLUMNS}${type === "comment" ? ", comment_text" : ""}`
+            : MISSION_LIST_COLUMNS,
+        )
         .eq("type", type)
         .eq("is_active", true)
         .eq("is_locked", false)

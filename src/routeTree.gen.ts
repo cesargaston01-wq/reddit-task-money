@@ -33,6 +33,7 @@ import { Route as ApiPublicInactiveAlertRouteImport } from './routes/api/public/
 import { Route as ApiPublicMissionDigestRouteImport } from './routes/api/public/mission-digest'
 import { Route as ApiPublicMissionsAlertRouteImport } from './routes/api/public/missions-alert'
 import { Route as ApiPublicPriceIncreaseAlertRouteImport } from './routes/api/public/price-increase-alert'
+import { Route as ApiPublicRecoveryApplicationSelectedRouteImport } from './routes/api/public/recovery-application-selected'
 import { Route as ApiPublicReferralAnnouncementRouteImport } from './routes/api/public/referral-announcement'
 import { Route as ApiPublicReferralReminderRouteImport } from './routes/api/public/referral-reminder'
 import { Route as ApiPublicSpecialReferralAlertRouteImport } from './routes/api/public/special-referral-alert'
@@ -164,6 +165,12 @@ const ApiPublicPriceIncreaseAlertRoute =
     path: '/api/public/price-increase-alert',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicRecoveryApplicationSelectedRoute =
+  ApiPublicRecoveryApplicationSelectedRouteImport.update({
+    id: '/api/public/recovery-application-selected',
+    path: '/api/public/recovery-application-selected',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicReferralAnnouncementRoute =
   ApiPublicReferralAnnouncementRouteImport.update({
     id: '/api/public/referral-announcement',
@@ -229,6 +236,7 @@ export interface FileRoutesByFullPath {
   '/api/public/mission-digest': typeof ApiPublicMissionDigestRoute
   '/api/public/missions-alert': typeof ApiPublicMissionsAlertRoute
   '/api/public/price-increase-alert': typeof ApiPublicPriceIncreaseAlertRoute
+  '/api/public/recovery-application-selected': typeof ApiPublicRecoveryApplicationSelectedRoute
   '/api/public/referral-announcement': typeof ApiPublicReferralAnnouncementRoute
   '/api/public/referral-reminder': typeof ApiPublicReferralReminderRoute
   '/api/public/special-referral-alert': typeof ApiPublicSpecialReferralAlertRoute
@@ -260,6 +268,7 @@ export interface FileRoutesByTo {
   '/api/public/mission-digest': typeof ApiPublicMissionDigestRoute
   '/api/public/missions-alert': typeof ApiPublicMissionsAlertRoute
   '/api/public/price-increase-alert': typeof ApiPublicPriceIncreaseAlertRoute
+  '/api/public/recovery-application-selected': typeof ApiPublicRecoveryApplicationSelectedRoute
   '/api/public/referral-announcement': typeof ApiPublicReferralAnnouncementRoute
   '/api/public/referral-reminder': typeof ApiPublicReferralReminderRoute
   '/api/public/special-referral-alert': typeof ApiPublicSpecialReferralAlertRoute
@@ -294,6 +303,7 @@ export interface FileRoutesById {
   '/api/public/mission-digest': typeof ApiPublicMissionDigestRoute
   '/api/public/missions-alert': typeof ApiPublicMissionsAlertRoute
   '/api/public/price-increase-alert': typeof ApiPublicPriceIncreaseAlertRoute
+  '/api/public/recovery-application-selected': typeof ApiPublicRecoveryApplicationSelectedRoute
   '/api/public/referral-announcement': typeof ApiPublicReferralAnnouncementRoute
   '/api/public/referral-reminder': typeof ApiPublicReferralReminderRoute
   '/api/public/special-referral-alert': typeof ApiPublicSpecialReferralAlertRoute
@@ -328,6 +338,7 @@ export interface FileRouteTypes {
     | '/api/public/mission-digest'
     | '/api/public/missions-alert'
     | '/api/public/price-increase-alert'
+    | '/api/public/recovery-application-selected'
     | '/api/public/referral-announcement'
     | '/api/public/referral-reminder'
     | '/api/public/special-referral-alert'
@@ -359,6 +370,7 @@ export interface FileRouteTypes {
     | '/api/public/mission-digest'
     | '/api/public/missions-alert'
     | '/api/public/price-increase-alert'
+    | '/api/public/recovery-application-selected'
     | '/api/public/referral-announcement'
     | '/api/public/referral-reminder'
     | '/api/public/special-referral-alert'
@@ -392,6 +404,7 @@ export interface FileRouteTypes {
     | '/api/public/mission-digest'
     | '/api/public/missions-alert'
     | '/api/public/price-increase-alert'
+    | '/api/public/recovery-application-selected'
     | '/api/public/referral-announcement'
     | '/api/public/referral-reminder'
     | '/api/public/special-referral-alert'
@@ -418,6 +431,7 @@ export interface RootRouteChildren {
   ApiPublicMissionDigestRoute: typeof ApiPublicMissionDigestRoute
   ApiPublicMissionsAlertRoute: typeof ApiPublicMissionsAlertRoute
   ApiPublicPriceIncreaseAlertRoute: typeof ApiPublicPriceIncreaseAlertRoute
+  ApiPublicRecoveryApplicationSelectedRoute: typeof ApiPublicRecoveryApplicationSelectedRoute
   ApiPublicReferralAnnouncementRoute: typeof ApiPublicReferralAnnouncementRoute
   ApiPublicReferralReminderRoute: typeof ApiPublicReferralReminderRoute
   ApiPublicSpecialReferralAlertRoute: typeof ApiPublicSpecialReferralAlertRoute
@@ -597,6 +611,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPriceIncreaseAlertRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/recovery-application-selected': {
+      id: '/api/public/recovery-application-selected'
+      path: '/api/public/recovery-application-selected'
+      fullPath: '/api/public/recovery-application-selected'
+      preLoaderRoute: typeof ApiPublicRecoveryApplicationSelectedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/referral-announcement': {
       id: '/api/public/referral-announcement'
       path: '/api/public/referral-announcement'
@@ -700,6 +721,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMissionDigestRoute: ApiPublicMissionDigestRoute,
   ApiPublicMissionsAlertRoute: ApiPublicMissionsAlertRoute,
   ApiPublicPriceIncreaseAlertRoute: ApiPublicPriceIncreaseAlertRoute,
+  ApiPublicRecoveryApplicationSelectedRoute:
+    ApiPublicRecoveryApplicationSelectedRoute,
   ApiPublicReferralAnnouncementRoute: ApiPublicReferralAnnouncementRoute,
   ApiPublicReferralReminderRoute: ApiPublicReferralReminderRoute,
   ApiPublicSpecialReferralAlertRoute: ApiPublicSpecialReferralAlertRoute,

@@ -15,11 +15,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { RecoveryApplicationPanel } from "@/components/recovery-application-panel";
+import { canAccessMissionBrief } from "@/lib/recovery-applications";
 import {
   DAILY_LIMITS,
   useDailyQuota,
   useMissionBrief,
   useMissions,
+  useMyRecoveryApplications,
   useProfile,
   useReleaseMission,
   useReserveMission,
@@ -148,6 +151,8 @@ export function MissionBrowser({
   const missions = canSubmit ? realMissions : PREVIEW_MISSIONS[type];
   const isLoading = canSubmit && realLoading;
   const { data: user } = useSession();
+  const { data: profile } = useProfile();
+  const { data: myRecoveryApplications } = useMyRecoveryApplications(canSubmit && type === "post");
   const submit = useSubmitMission();
   const reserve = useReserveMission();
   const release = useReleaseMission();
@@ -168,14 +173,18 @@ export function MissionBrowser({
   const held = selected ? heldBy(selected) : false;
   const msLeft =
     selected?.reserved_until ? new Date(selected.reserved_until).getTime() - now : 0;
-  const brief = useMissionBrief(selected?.id ?? null, canSubmit && held);
+  const recoveryApplication = selected
+    ? myRecoveryApplications?.find((application) => application.mission_id === selected.id)
+    : undefined;
+  const briefUnlocked = canAccessMissionBrief(type, recoveryApplication?.status, held);
+  const brief = useMissionBrief(selected?.id ?? null, canSubmit && briefUnlocked);
 
   useEffect(() => {
-    if (selected && selected.reserved_by === user?.id && msLeft <= 0 && msLeft > -2000) {
+    if (type === "comment" && selected && selected.reserved_by === user?.id && msLeft <= 0 && msLeft > -2000) {
       toast.warning("Reservation expired — the mission is back online for everyone.");
       refetch();
     }
-  }, [msLeft, selected, user?.id, refetch]);
+  }, [msLeft, selected, type, user?.id, refetch]);
 
   if (isLoading) {
     return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
@@ -235,29 +244,40 @@ export function MissionBrowser({
     <>
       <div className="mb-3 rounded-xl border border-primary/40 bg-primary/5 p-4">
         <p className="flex items-center gap-2 text-sm font-semibold">
-          <Lock className="h-4 w-4 text-primary" /> Always take the mission before doing it
+          <Lock className="h-4 w-4 text-primary" />
+          {type === "post" ? "Your account must be selected before you start" : "Always take the mission before doing it"}
         </p>
         <ol className="mt-3 grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
           <li className="rounded-lg border border-border bg-background/60 p-2.5">
-            <span className="font-semibold text-foreground">1. Take the mission</span>
-            <br />
-            It's reserved for you for 10 minutes and disappears for everyone else.
-          </li>
-          <li className="rounded-lg border border-border bg-background/60 p-2.5">
-            <span className="font-semibold text-foreground">2. Open the unlocked link</span>
+            <span className="font-semibold text-foreground">
+              1. {type === "post" ? "Submit your Reddit account" : "Take the mission"}
+            </span>
             <br />
             {type === "post"
-              ? "The inactive community's link only appears once the mission is yours."
+              ? "Up to five accounts can apply for an eligibility review."
+              : "It's reserved for you for 10 minutes and disappears for everyone else."}
+          </li>
+          <li className="rounded-lg border border-border bg-background/60 p-2.5">
+            <span className="font-semibold text-foreground">
+              2. {type === "post" ? "Wait to be selected" : "Open the unlocked link"}
+            </span>
+            <br />
+            {type === "post"
+              ? "Only the selected member unlocks where to publish and the exact request."
               : "The Reddit link only appears once the mission is yours."}
           </li>
           <li className="rounded-lg border border-border bg-background/60 p-2.5">
             <span className="font-semibold text-foreground">3. Submit your link</span>
             <br />
-            Paste your {type === "post" ? "Reddit post" : "comment"} link before the 10 minutes run out.
+            {type === "post"
+              ? "Publish the exact request, then paste your Reddit post link for review."
+              : "Paste your comment link before the 10 minutes run out."}
           </li>
         </ol>
         <p className="mt-3 text-xs font-medium text-destructive">
-          A {type === "post" ? "request" : "comment"} published without taking the mission first will not be paid.
+          {type === "post"
+            ? "A request published without being selected first will not be paid."
+            : "A comment published without taking the mission first will not be paid."}
         </p>
       </div>
       {canSubmit ? (
@@ -346,9 +366,9 @@ export function MissionBrowser({
                   ) : null}
                 </div>
 
-                {held && brief.data ? (
+                {briefUnlocked && brief.data ? (
                   <div className="space-y-5">
-                    <Field label={type === "post" ? "Inactive community to recover" : "Reddit post to comment on"}>
+                    <Field label={type === "post" ? "Where to publish the recovery request" : "Reddit post to comment on"}>
                       <LinkOut
                         href={
                           type === "post"
@@ -382,11 +402,11 @@ export function MissionBrowser({
                       </Field>
                     ) : null}
                   </div>
-                ) : held && brief.isLoading ? (
+                ) : briefUnlocked && brief.isLoading ? (
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Loader2 className="h-4 w-4 animate-spin" /> Unlocking the Reddit link…
                   </div>
-                ) : held && brief.isError ? (
+                ) : briefUnlocked && brief.isError ? (
                   <p className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
                     {brief.error.message}
                   </p>
@@ -396,7 +416,9 @@ export function MissionBrowser({
                       type={type}
                       message={
                         canSubmit
-                          ? "Take the mission to unlock the Reddit link"
+                          ? type === "post"
+                            ? "Submit your account and get selected to unlock the instructions"
+                            : "Take the mission to unlock the Reddit link"
                           : "Sign in with a verified account to see the link"
                       }
                     />
@@ -404,21 +426,6 @@ export function MissionBrowser({
                       <Field label="Exact comment to publish">
                         <pre className="whitespace-pre-wrap font-sans">{selected.comment_text}</pre>
                       </Field>
-                    ) : null}
-                    {canSubmit && type === "post" && selected.post_title ? (
-                      <>
-                        <Field label="Exact recovery request title">
-                          <pre className="whitespace-pre-wrap font-sans">{selected.post_title}</pre>
-                        </Field>
-                        {selected.post_body ? (
-                          <Field label="Full recovery request body">
-                            <pre className="whitespace-pre-wrap font-sans">{selected.post_body}</pre>
-                          </Field>
-                        ) : null}
-                        {selected.flair ? (
-                          <Field label="Flair to select">{selected.flair}</Field>
-                        ) : null}
-                      </>
                     ) : null}
                   </div>
                 )}
@@ -464,7 +471,54 @@ export function MissionBrowser({
                 </p>
 
                 {canSubmit ? (
-                  held ? (
+                  type === "post" ? (
+                    recoveryApplication?.status === "approved" ? (
+                      <div className="space-y-4 rounded-xl border border-primary/40 bg-primary/5 p-4">
+                        <div className="flex items-start gap-3">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                          <div className="text-xs leading-relaxed">
+                            <p className="font-semibold text-primary">Your Reddit account was selected</p>
+                            <p className="mt-1 text-muted-foreground">
+                              Your instructions are unlocked above. Publish the exact request with the account you
+                              submitted, then paste your Reddit post link below for manual review. There is no
+                              10-minute reservation on community recovery missions.
+                            </p>
+                          </div>
+                        </div>
+                        <form onSubmit={onSubmit} className="space-y-3">
+                          <label
+                            htmlFor={`recovery-submission-${selected.id}`}
+                            className="block text-xs font-medium text-muted-foreground"
+                          >
+                            Link to your published recovery request
+                          </label>
+                          <Input
+                            id={`recovery-submission-${selected.id}`}
+                            value={url}
+                            onChange={(event) => setUrl(event.target.value)}
+                            placeholder="https://reddit.com/r/…"
+                            required
+                            maxLength={500}
+                          />
+                          <Button type="submit" className="w-full" disabled={submit.isPending || quotaReached}>
+                            {submit.isPending ? (
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            ) : (
+                              <CheckCircle2 className="mr-2 h-4 w-4" />
+                            )}
+                            {quotaReached ? "Daily limit reached" : "Submit my recovery request"}
+                          </Button>
+                        </form>
+                      </div>
+                    ) : (
+                      <RecoveryApplicationPanel
+                        key={selected.id}
+                        missionId={selected.id}
+                        application={recoveryApplication}
+                        defaultRedditProfileUrl={profile?.reddit_profile_url ?? ""}
+                      />
+                    )
+                  ) : held ? (
                     <div className="space-y-4 rounded-xl border border-primary/40 bg-primary/5 p-4">
                       <div className="flex items-start gap-3">
                         <Timer className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -482,7 +536,7 @@ export function MissionBrowser({
 
                       <form onSubmit={onSubmit} className="space-y-3">
                         <label className="block text-xs font-medium text-muted-foreground">
-                          {type === "post" ? "Link to your published recovery request" : "Link to your comment"}
+                          Link to your comment
                         </label>
                         <Input
                           value={url}
@@ -540,7 +594,7 @@ export function MissionBrowser({
                         ) : (
                           <Timer className="mr-2 h-4 w-4" />
                         )}
-                        {type === "post" ? "Reserve this recovery mission (10 min)" : "Take this mission (10 min)"}
+                        Take this mission (10 min)
                       </Button>
                     </div>
                   )
@@ -598,7 +652,7 @@ function LockedBrief({ type, message }: { type: "post" | "comment"; message: str
   return (
     <div className="relative">
       <div aria-hidden className="pointer-events-none select-none space-y-5 blur-[6px]">
-        <Field label={type === "post" ? "Inactive community to recover" : "Reddit post to comment on"}>
+        <Field label={type === "post" ? "Where to publish the recovery request" : "Reddit post to comment on"}>
           <span className="text-primary">https://www.reddit.com/r/xxxxxxxx/comments/xxxxxx/xxxxxxxxxxxx</span>
         </Field>
       </div>

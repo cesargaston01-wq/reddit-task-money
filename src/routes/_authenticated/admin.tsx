@@ -42,7 +42,9 @@ import {
   useIsAdmin,
   useToggleFavorite,
   type Mission,
+  type RecoveryApplication,
 } from "@/lib/data";
+import { recoveryApplicationSlotsRemaining } from "@/lib/recovery-applications";
 import { payWithTalentir, refreshTalentirStatus } from "@/lib/talentir.functions";
 
 const LIVE_SITE = "https://reddit-task-money.lovable.app";
@@ -117,6 +119,20 @@ function AdminPage() {
   });
   const [pendingDelete, setPendingDelete] = useState<{ id: string; label: string } | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [pendingRecoverySelection, setPendingRecoverySelection] = useState<RecoveryApplication | null>(null);
+  const [reviewingRecovery, setReviewingRecovery] = useState(false);
+  const { data: recoveryApplications } = useQuery({
+    queryKey: ["recovery-applications", "admin"],
+    enabled: !!isAdmin,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("recovery_applications")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as RecoveryApplication[];
+    },
+  });
 
   const [userSearch, setUserSearch] = useState("");
   const [userFilter, setUserFilter] = useState<"all" | "pending" | "accepted" | "rejected">("all");
@@ -172,6 +188,13 @@ function AdminPage() {
   const toPay = (submissions ?? [])
     .filter((s) => s.status === "approved" && !s.paid)
     .reduce((sum, s) => sum + Number(s.amount), 0);
+
+  const pendingRecoveryProfile = profiles?.find(
+    (profile) => profile.id === pendingRecoverySelection?.user_id,
+  );
+  const pendingRecoveryMission = missions?.find(
+    (mission) => mission.id === pendingRecoverySelection?.mission_id,
+  );
 
   const fmtDate = (v: string) =>
     new Date(v).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
@@ -457,6 +480,30 @@ function AdminPage() {
     }
   }
 
+  async function reviewRecoveryApplication(id: string, status: "approved" | "rejected") {
+    setReviewingRecovery(true);
+    try {
+      const { error } = await supabase
+        .from("recovery_applications")
+        .update({ status })
+        .eq("id", id);
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      qc.invalidateQueries({ queryKey: ["recovery-applications"] });
+      qc.invalidateQueries({ queryKey: ["missions"] });
+      setPendingRecoverySelection(null);
+      toast.success(
+        status === "approved"
+          ? "Account selected. Instructions are unlocked and the one-time notification email has been triggered."
+          : "Application rejected. The instructions remain locked for this account.",
+      );
+    } finally {
+      setReviewingRecovery(false);
+    }
+  }
+
   async function setAccountStatus(id: string, status: "accepted" | "rejected" | "pending") {
     const { error } = await supabase.from("profiles").update({ status }).eq("id", id);
     if (error) return toast.error(error.message);
@@ -489,6 +536,9 @@ function AdminPage() {
         <TabsList>
           <TabsTrigger value="missions">Missions</TabsTrigger>
           <TabsTrigger value="submissions">Submissions</TabsTrigger>
+          <TabsTrigger value="recovery">
+            Recovery applications ({recoveryApplications?.filter((application) => application.status === "pending").length ?? 0})
+          </TabsTrigger>
           <TabsTrigger value="users">Users ({profileStats.total})</TabsTrigger>
           <TabsTrigger value="referrals">Referrals</TabsTrigger>
         </TabsList>
@@ -562,9 +612,13 @@ function AdminPage() {
               <p className="text-xs text-muted-foreground">Review links submitted by your Reddit workers.</p>
             </div>
             <div className="flex gap-1 overflow-x-auto pb-0.5">
-              {(["all", "comment"] as const).map((filter) => (
+              {(["all", "comment", "post"] as const).map((filter) => (
                 <Button key={filter} size="sm" variant={submissionTypeFilter === filter ? "default" : "outline"} className="shrink-0" onClick={() => setSubmissionTypeFilter(filter)}>
-                  {filter === "all" ? `All (${submissionStats.total})` : `Comments (${submissionStats.comments})`}
+                  {filter === "all"
+                    ? `All (${submissionStats.total})`
+                    : filter === "comment"
+                      ? `Comments (${submissionStats.comments})`
+                      : `Community recovery (${submissionStats.posts})`}
                 </Button>
               ))}
             </div>
@@ -643,6 +697,107 @@ function AdminPage() {
             </div>
           ))}
           {!visibleSubmissions.length ? <div className="panel p-8 text-center text-sm text-muted-foreground">No submissions match these filters.</div> : null}
+        </TabsContent>
+
+        <TabsContent value="recovery" className="mt-6 space-y-4">
+          <div className="panel p-4">
+            <p className="text-sm font-semibold">Community recovery eligibility review</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Up to five Reddit accounts can apply per mission. Check the profile and all five conditions, then
+              select one account. Selection unlocks the instructions and triggers one email to that member.
+            </p>
+          </div>
+          {(recoveryApplications ?? []).map((application) => {
+            const profile = profiles?.find((item) => item.id === application.user_id);
+            const mission = missions?.find((item) => item.id === application.mission_id);
+            const applicationCount = (recoveryApplications ?? []).filter(
+              (item) => item.mission_id === application.mission_id,
+            ).length;
+            const conditions = [
+              ["100 comment karma", application.has_comment_karma],
+              ["100 post karma", application.has_post_karma],
+              ["Account at least 3 months old", application.account_three_months_old],
+              ["Verified Reddit email", application.email_verified],
+              ["Two-factor authentication", application.two_factor_enabled],
+            ] as const;
+            return (
+              <article key={application.id} className="panel space-y-4 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-medium">{profile?.full_name || profile?.email || "Unknown member"}</h3>
+                      <Badge
+                        variant={
+                          application.status === "approved"
+                            ? "default"
+                            : application.status === "rejected"
+                              ? "destructive"
+                              : "secondary"
+                        }
+                      >
+                        {application.status === "approved"
+                          ? "Selected"
+                          : application.status === "rejected"
+                            ? "Rejected"
+                            : "Pending review"}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">{profile?.email}</p>
+                    <p className="mt-2 text-sm">{mission?.title ?? "Community recovery mission"}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      r/{mission?.subreddit ?? "unknown"} · ${formatAmount(mission?.payout ?? 0)} ·{" "}
+                      {applicationCount}/5 applications · {recoveryApplicationSlotsRemaining(applicationCount)} slots left
+                    </p>
+                  </div>
+                  {application.status === "pending" ? (
+                    <div className="flex shrink-0 gap-2">
+                      <Button size="sm" onClick={() => setPendingRecoverySelection(application)}>
+                        <CheckCircle2 className="h-4 w-4" /> Select account
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={reviewingRecovery}
+                        onClick={() => reviewRecoveryApplication(application.id, "rejected")}
+                      >
+                        <XCircle className="h-4 w-4" /> Reject
+                      </Button>
+                    </div>
+                  ) : null}
+                </div>
+                <a
+                  href={application.reddit_profile_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block break-all rounded-lg border border-border bg-background/50 p-3 text-xs text-primary hover:underline"
+                >
+                  Check Reddit profile: {application.reddit_profile_url}
+                </a>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {conditions.map(([label, confirmed]) => (
+                    <div key={label} className="flex items-center gap-2 text-xs">
+                      {confirmed ? (
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
+                      ) : (
+                        <XCircle className="h-4 w-4 shrink-0 text-destructive" />
+                      )}
+                      <span>{label}</span>
+                    </div>
+                  ))}
+                </div>
+                {application.status === "approved" ? (
+                  <p className="text-xs font-medium text-success">
+                    Selected account · instructions unlocked · one selection email is triggered by the notification workflow.
+                  </p>
+                ) : null}
+              </article>
+            );
+          })}
+          {!recoveryApplications?.length ? (
+            <div className="panel p-8 text-center text-sm text-muted-foreground">
+              No community recovery applications yet.
+            </div>
+          ) : null}
         </TabsContent>
 
         <TabsContent value="users" className="mt-6 grid gap-3">
@@ -898,6 +1053,51 @@ function AdminPage() {
 
       </Tabs>
 
+      <Dialog
+        open={!!pendingRecoverySelection}
+        onOpenChange={(open) => !open && !reviewingRecovery && setPendingRecoverySelection(null)}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Select this Reddit account?</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 text-sm">
+            <p className="text-muted-foreground">
+              Confirm that you checked this profile and all five eligibility conditions on Reddit.
+            </p>
+            <div className="rounded-lg border border-border bg-background/60 p-3">
+              <p className="font-medium">{pendingRecoveryProfile?.full_name || pendingRecoveryProfile?.email}</p>
+              <p className="mt-1 break-all text-xs text-primary">{pendingRecoverySelection?.reddit_profile_url}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{pendingRecoveryMission?.title}</p>
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              This unlocks where to publish, the exact request and the flair for this member only. One selection
+              email is triggered. No other account can be selected while this approval remains active.
+            </p>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              disabled={reviewingRecovery}
+              onClick={() => setPendingRecoverySelection(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={reviewingRecovery || !pendingRecoverySelection}
+              onClick={() => {
+                if (pendingRecoverySelection) {
+                  void reviewRecoveryApplication(pendingRecoverySelection.id, "approved");
+                }
+              }}
+            >
+              {reviewingRecovery ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+              Confirm selection
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={!!pendingDelete} onOpenChange={(o) => !o && setPendingDelete(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -1010,7 +1210,7 @@ function AdminPage() {
               />
               {draft.type === "post" ? (
                 <FieldInput
-                  label="Inactive community to recover"
+                  label="Where to publish the recovery request"
                   value={draft.community_url ?? ""}
                   onChange={(v) => setDraft({ ...draft, community_url: v })}
                   placeholder="https://www.reddit.com/r/..."
