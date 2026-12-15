@@ -62,7 +62,7 @@ function buildPreviewMissions(type: "post" | "comment"): Mission[] {
             ? `Help recover the inactive community r/${subreddit}`
             : `Comment opportunity in r/${subreddit}`,
         subreddit,
-        payout: type === "post" ? 7 : 3.5,
+        payout: type === "post" ? 8 : 3.5,
         is_active: true,
         is_locked: false,
         reserved_by: null,

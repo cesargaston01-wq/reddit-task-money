@@ -345,7 +345,7 @@ function AdminPage() {
       title: (draft.title ?? "").trim(),
       subreddit,
       community_url: draft.type === "post" ? communityUrl : "",
-      payout: Number(draft.payout ?? (draft.type === "post" ? 7 : 3.5)),
+      payout: Number(draft.payout ?? (draft.type === "post" ? 8 : 3.5)),
       post_title: draft.post_title ?? null,
       post_body: draft.post_body ?? null,
       flair: draft.flair ?? null,
@@ -558,7 +558,7 @@ function AdminPage() {
                 setDraft({
                   type: "post",
                   title: "Help recover an inactive Reddit community",
-                  payout: 7,
+                  payout: 8,
                 })
               }
             >

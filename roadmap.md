@@ -18,6 +18,8 @@
 - [ ] After the owner publishes: remove members' direct read access to mission link, title, body, flair and instructions (old published code still reads them, so locking earlier would break the live site).
 - [ ] After publishing: confirm the selection email on a real selection (not sent in tests).
 - [x] Replace "Inactive community to recover" with "Where to publish the recovery request".
+- [x] Add an exclusive, rare Community recovery publication email using the real payout and an $8 default for new missions.
+- [x] Verify the email content and publication routing without sending a real campaign.
 
 # Password recovery
 - [x] Separate login from confirmation and password recovery pages.

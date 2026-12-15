@@ -9,6 +9,7 @@ import {
   escapeHtml,
   resendRequest,
 } from "@/lib/email-layout.server";
+import { buildCommunityRecoveryEmail } from "@/lib/community-recovery-email.server";
 
 export const Route = createFileRoute("/api/public/mission-digest")({
   server: {
@@ -65,6 +66,47 @@ ${button(`${SITE_URL}/opportunities/comments`, "See the missions")}
           }
         };
 
+        // Recovery missions have their own announcement for each publication.
+        // The daily comment cap must not prevent these rare application-based alerts.
+        const recoveryResults: { id: string; sent: boolean; recipients: number }[] = [];
+        const { data: recoveryMissions, error: recoveryError } = await supabaseAdmin
+          .from("missions")
+          .select("id, subreddit, payout")
+          .eq("type", "post")
+          .eq("is_active", true)
+          .eq("is_locked", false);
+        if (recoveryError) return new Response(recoveryError.message, { status: 500 });
+
+        for (const mission of recoveryMissions ?? []) {
+          const { data: existingLog, error: existingLogError } = await supabaseAdmin
+            .from("mission_digest_log" as never)
+            .select("id")
+            .contains("mission_ids", [mission.id])
+            .limit(1)
+            .maybeSingle();
+          if (existingLogError) return new Response(existingLogError.message, { status: 500 });
+          if (existingLog) continue;
+
+          const emails = await audience(null);
+          const email = buildCommunityRecoveryEmail(mission);
+          for (let i = 0; i < emails.length; i += 100) {
+            await resendRequest("/emails/batch", emails.slice(i, i + 100).map((to) => ({
+              from: FROM_EMAIL,
+              to: [to],
+              reply_to: REPLY_TO,
+              subject: email.subject,
+              html: email.html,
+            })));
+          }
+          await supabaseAdmin.from("mission_digest_log" as never).insert({
+            mission_count: 1,
+            recipient_count: emails.length,
+            mission_ids: [mission.id],
+            wave2_due_at: null,
+          } as never);
+          recoveryResults.push({ id: mission.id, sent: true, recipients: emails.length });
+        }
+
         // Wave 2: members who already submitted get the alert 12h later, if missions are still open.
         const { data: pending } = await supabaseAdmin
           .from("mission_digest_log" as never)
@@ -80,7 +122,7 @@ ${button(`${SITE_URL}/opportunities/comments`, "See the missions")}
           const nowIso = new Date().toISOString();
           const from = new Date(new Date(log.sent_at).getTime() - 10 * 60 * 1000).toISOString();
           const { data: open } = await supabaseAdmin.from("missions").select("id, subreddit, payout, reserved_until")
-            .gte("created_at", from).eq("is_active", true).eq("is_locked", false);
+            .gte("created_at", from).eq("type", "comment").eq("is_active", true).eq("is_locked", false);
           const still = (open ?? []).filter((m) => !m.reserved_until || m.reserved_until < nowIso);
           if (still.length === 0) { wave2.push({ id: log.id, sent: false, reason: "all_taken" }); continue; }
           const emails = await audience(true);
@@ -97,15 +139,15 @@ ${button(`${SITE_URL}/opportunities/comments`, "See the missions")}
         const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
         const lastSent = (lastLog as { sent_at?: string } | null)?.sent_at;
         if (lastSent && lastSent > dayAgo) {
-          return Response.json({ sent: false, reason: "daily_cap", last_sent: lastSent, wave2 });
+          return Response.json({ sent: false, reason: "daily_cap", last_sent: lastSent, recovery: recoveryResults, wave2 });
         }
         const since = lastSent ?? dayAgo;
         const { data: missions, error: mErr } = await supabaseAdmin
           .from("missions").select("id, subreddit, payout")
-          .eq("is_active", true).eq("is_locked", false).gt("created_at", since);
+          .eq("type", "comment").eq("is_active", true).eq("is_locked", false).gt("created_at", since);
         if (mErr) return new Response(mErr.message, { status: 500 });
         if (!missions || missions.length === 0) {
-          return Response.json({ sent: false, reason: "no_new_missions", wave2 });
+          return Response.json({ sent: false, reason: "no_new_missions", recovery: recoveryResults, wave2 });
         }
         const emails = await audience(null); // everyone at once
         await send(missions, emails);
@@ -116,7 +158,7 @@ ${button(`${SITE_URL}/opportunities/comments`, "See the missions")}
           wave2_due_at: null,
         } as never);
 
-        return Response.json({ sent: true, missions: missions.length, recipients: emails.length, wave2 });
+        return Response.json({ sent: true, missions: missions.length, recipients: emails.length, recovery: recoveryResults, wave2 });
       },
     },
   },
